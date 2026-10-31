@@ -21,6 +21,13 @@
         </p>
       </div>
 
+      @if (support()?.schedule?.length) {
+        <section class="support-block">
+          <h3 class="modules-title">🗓 {{ 'SCHEDULE_TITLE' | translate }}</h3>
+          <app-schedule-list [items]="support()!.schedule" />
+        </section>
+      }
+
       <h3 class="modules-title">📚 {{ 'COURSE_MODULES' | translate }}</h3>
 
       <div class="lessons-steps-list">
@@ -78,6 +85,22 @@
             <p class="quiz-locked-note">{{ 'QUIZ_LOCKED_TEXT' | translate }}</p>
           }
         </div>
+      }
+
+      @if (support()?.hasPostCourse) {
+        <section class="support-block postcourse">
+          <h3 class="modules-title">🧭 {{ 'POSTCOURSE_TITLE' | translate }}</h3>
+          @if (support()!.postCourseAvailable) {
+            <p class="postcourse__hint">{{ 'POSTCOURSE_OPEN_HINT' | translate }}</p>
+            @if (isHtml(support()!.postCourseMaterials)) {
+              <div class="lesson-html postcourse__body" [innerHTML]="support()!.postCourseMaterials"></div>
+            } @else {
+              <p class="postcourse__body postcourse__text">{{ support()!.postCourseMaterials }}</p>
+            }
+          } @else {
+            <p class="postcourse__locked">🔒 {{ 'POSTCOURSE_LOCKED' | translate }}</p>
+          }
+        </section>
       }
     </div>
   }

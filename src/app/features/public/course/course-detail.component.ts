@@ -1,3 +1,4 @@
+import { ScheduleListComponent } from '../../../shared/schedule-list/schedule-list.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ import { SiteHeaderComponent } from '../../../shared/site-header/site-header.com
  */
 @Component({
   selector: 'app-course-detail',
-  imports: [RouterLink, DecimalPipe, TranslatePipe, SiteHeaderComponent, FooterComponent, PurchaseDialogComponent],
+  imports: [RouterLink, DecimalPipe, TranslatePipe, SiteHeaderComponent, FooterComponent, PurchaseDialogComponent, ScheduleListComponent],
   templateUrl: './course-detail.component.html',
   styleUrls: ['../page.css', './course-detail.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

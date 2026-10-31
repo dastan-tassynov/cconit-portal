@@ -30,7 +30,10 @@ export class CabinetHomeComponent {
   private readonly activeSet = computed(() => new Set(this.summary()?.activeDays ?? []));
   private readonly eventsByDay = computed(() => {
     const map = new Map<string, CalendarEvent[]>();
-    for (const e of this.summary()?.events ?? []) {
+    // занятия по расписанию — по времени, первыми в дне
+    const events = [...(this.summary()?.events ?? [])].sort((a, b) =>
+      (a.type === 'CLASS' ? 0 : 1) - (b.type === 'CLASS' ? 0 : 1) || (a.time ?? '').localeCompare(b.time ?? ''));
+    for (const e of events) {
       const list = map.get(e.date) ?? [];
       list.push(e);
       map.set(e.date, list);
@@ -85,13 +88,18 @@ export class CabinetHomeComponent {
     if (m) this.month.set(new Date(m.getFullYear(), m.getMonth() + delta, 1));
   }
 
-  /** Вперёд дальше текущего месяца не листаем. */
+  /** Вперёд — до года (занятия по расписанию бывают в будущем). */
   protected canGoNext(): boolean {
     const m = this.month();
     const today = this.summary()?.today;
     if (!m || !today) return false;
     const t = parseIso(today);
-    return m.getFullYear() < t.getFullYear() || (m.getFullYear() === t.getFullYear() && m.getMonth() < t.getMonth());
+    return (m.getFullYear() - t.getFullYear()) * 12 + (m.getMonth() - t.getMonth()) < 12;
+  }
+
+  /** В этот день есть занятие по расписанию. */
+  protected hasClass(date: string): boolean {
+    return (this.eventsByDay().get(date) ?? []).some(e => e.type === 'CLASS');
   }
 
   protected select(date: string): void {
@@ -106,13 +114,18 @@ export class CabinetHomeComponent {
     return this.eventsByDay().has(date);
   }
 
+  protected isPastDay(date: string): boolean {
+    const today = this.summary()?.today;
+    return !!today && date < today;
+  }
+
   protected isFuture(date: string): boolean {
     const today = this.summary()?.today;
     return !!today && date > today;
   }
 
   protected eventIcon(e: CalendarEvent): string {
-    return e.type === 'CERTIFICATE' ? '🏅' : e.type === 'TEST' ? '📝' : '📚';
+    return e.type === 'CLASS' ? '🗓' : e.type === 'CERTIFICATE' ? '🏅' : e.type === 'TEST' ? '📝' : '📚';
   }
 
   /** Локаль для дат: казахский или русский. */

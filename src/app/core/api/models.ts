@@ -507,10 +507,15 @@ export interface DashboardSummary {
 
 export interface CalendarEvent {
   date: string;
-  type: 'ENROLLED' | 'TEST' | 'CERTIFICATE';
+  /** CLASS — занятие по расписанию курса. */
+  type: 'ENROLLED' | 'TEST' | 'CERTIFICATE' | 'CLASS';
   courseId?: number;
   title: string;
   score?: number;
+  time?: string;
+  courseTitle?: string;
+  classType?: ScheduleType;
+  link?: string;
 }
 
 export interface RegisterResponse {
@@ -568,7 +573,32 @@ export interface CourseDetail {
   lessonCount: number;
   hasPlan: boolean;
   authors: { fullName: string; position?: string }[];
+  /** Расписание занятий (п. 24.3 Правил). Ссылки — только слушателям курса. */
+  schedule: ScheduleItem[];
+  /** Есть материалы посткурсового сопровождения (п. 24.4). */
+  hasPostCourse: boolean;
   viewer?: { hasAccess: boolean; enrolled: boolean; isCompleted: boolean; progressPercent: number };
+}
+
+export type ScheduleType = 'LECTURE' | 'WEBINAR' | 'CONSULTATION' | 'SELF_STUDY' | 'TEST';
+export const SCHEDULE_TYPES: ScheduleType[] = ['LECTURE', 'WEBINAR', 'CONSULTATION', 'SELF_STUDY', 'TEST'];
+
+export interface ScheduleItem {
+  id?: number;
+  /** Местное время, «2026-11-05T10:00:00». */
+  startsAt: string;
+  durationMinutes?: number | null;
+  type: ScheduleType;
+  title: string;
+  link?: string | null;
+}
+
+/** Расписание и посткурсовое сопровождение — для страницы прохождения курса. */
+export interface CourseSupport {
+  schedule: ScheduleItem[];
+  hasPostCourse: boolean;
+  postCourseAvailable: boolean;
+  postCourseMaterials?: string;
 }
 
 // ---------- новости и FAQ ----------
@@ -661,6 +691,8 @@ export interface SubjectDetails {
   programCode?: string;
   hours?: number | null;
   objectives?: string;
+  /** Посткурсовое сопровождение: HTML из Word или текст. */
+  postCourseMaterials?: string;
   authors: { fullName: string; position?: string }[];
   hasPlan?: boolean;
 }

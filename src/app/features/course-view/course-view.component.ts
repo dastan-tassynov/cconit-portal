@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { CourseApiService } from '../../core/api/course-api.service';
-import { CourseLessons, Lesson } from '../../core/api/models';
+import { CourseLessons, CourseSupport, Lesson } from '../../core/api/models';
 import { SessionService } from '../../core/auth/session.service';
 import { api } from '../../core/http/api-url';
 import { LanguageService } from '../../core/i18n/language.service';
@@ -12,12 +12,13 @@ import { ToastService } from '../../core/ui/toast.service';
 import { isHtml } from '../../core/utils/word-import';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { LanguageSwitcherComponent } from '../../shared/language-switcher/language-switcher.component';
+import { ScheduleListComponent } from '../../shared/schedule-list/schedule-list.component';
 
 type ViewMode = 'syllabus' | 'lesson';
 
 @Component({
   selector: 'app-course-view',
-  imports: [TranslatePipe, FooterComponent, LanguageSwitcherComponent],
+  imports: [TranslatePipe, FooterComponent, LanguageSwitcherComponent, ScheduleListComponent],
   templateUrl: './course-view.component.html',
   styleUrl: './course-view.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +36,8 @@ export class CourseViewComponent {
   private readonly courseId = computed(() => Number(this.id()));
 
   protected readonly course = signal<CourseLessons | null>(null);
+  /** Расписание занятий и посткурсовое сопровождение (п. 24.3–24.4 Правил). */
+  protected readonly support = signal<CourseSupport | null>(null);
   protected readonly lessons = computed<Lesson[]>(() =>
     [...(this.course()?.lessons ?? [])].sort((a, b) => a.stepOrder - b.stepOrder));
   protected readonly lastStep = computed(() => this.lessons().at(-1)?.stepOrder ?? 0);
@@ -126,6 +129,7 @@ export class CourseViewComponent {
         this.maxAvailableStep.set(progress.currentStepOrder || 1);
         this.courseFinished.set(progress.isCompleted);
         this.quizLocked.set(progress.quizLocked);
+        this.courseApi.getSupport(courseId).subscribe({ next: s => this.support.set(s), error: () => this.support.set(null) });
         // Открытый урок обновляем (новый язык и свежая ссылка на видео)
         const opened = this.currentLesson();
         if (opened) {

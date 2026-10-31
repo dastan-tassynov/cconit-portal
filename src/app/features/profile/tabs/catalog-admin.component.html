@@ -45,6 +45,11 @@
         <div class="form-group">
           <label>{{ 'CONSTRUCTOR_COURSE_HOURS' | translate }}</label>
           <input type="number" min="0" formControlName="hours">
+          @if (detailsForm.controls.hours.hasError('minHours')) {
+            <p class="field-error">{{ 'HOURS_MIN_ERROR' | translate }}</p>
+          } @else {
+            <p class="muted">{{ 'HOURS_RULE_HINT' | translate }}</p>
+          }
         </div>
       </div>
 
@@ -85,7 +90,60 @@
         }
       </div>
 
+      <!-- п. 24.4 Правил: материалы посткурсового сопровождения -->
+      <div class="form-group">
+        <label>🧭 {{ 'POSTCOURSE_TITLE' | translate }}</label>
+        <p class="muted">{{ 'POSTCOURSE_ADMIN_HINT' | translate }}</p>
+        <div class="word-import">
+          <label class="btn-word" [class.btn-word--busy]="wordBusy()">
+            📄 {{ (wordBusy() ? 'WORD_READING' : 'WORD_UPLOAD') | translate }}
+            <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                   (change)="onPostCourseWord($event)" [disabled]="wordBusy()" hidden>
+          </label>
+          <span class="muted">{{ 'WORD_HINT_SINGLE' | translate }}</span>
+        </div>
+        <textarea class="form-textarea large" formControlName="postCourseMaterials" [placeholder]="'POSTCOURSE_PH' | translate"></textarea>
+        @if (isHtml(detailsForm.controls.postCourseMaterials.value)) {
+          <details class="word-preview">
+            <summary>{{ 'WORD_PREVIEW' | translate }}</summary>
+            <div class="lesson-html" [innerHTML]="detailsForm.controls.postCourseMaterials.value"></div>
+          </details>
+        }
+      </div>
+
       <button type="submit" class="btn-primary" [disabled]="saving()">{{ 'BTN_SAVE' | translate }}</button>
     </form>
   }
 </div>
+
+<!-- ============ Расписание учебных занятий (п. 24.3 Правил) ============ -->
+@if (selectedSubjectId()) {
+  <div class="constructor-section">
+    <div class="constructor-section-header">
+      <h4>🗓 {{ 'SCHEDULE_TITLE' | translate }}</h4>
+      <p>{{ 'SCHEDULE_ADMIN_HINT' | translate }}</p>
+    </div>
+
+    @if (schedule.length === 0) {
+      <p class="muted">{{ 'SCHEDULE_EMPTY_ADMIN' | translate }}</p>
+    }
+    <div class="schedule-edit">
+      @for (row of schedule.controls; track row; let i = $index) {
+        <div class="schedule-row" [formGroup]="row">
+          <input type="datetime-local" formControlName="startsAt" [attr.aria-label]="'SCHEDULE_WHEN' | translate">
+          <input type="number" min="5" max="600" step="5" formControlName="durationMinutes" [placeholder]="'SCHEDULE_MINUTES' | translate" [attr.aria-label]="'SCHEDULE_MINUTES' | translate">
+          <select formControlName="type" [attr.aria-label]="'SCHEDULE_TYPE' | translate">
+            @for (t of scheduleTypes; track t) { <option [value]="t">{{ 'SCHEDULE_TYPE_' + t | translate }}</option> }
+          </select>
+          <input formControlName="title" [placeholder]="'SCHEDULE_TOPIC' | translate" [attr.aria-label]="'SCHEDULE_TOPIC' | translate">
+          <input formControlName="link" [placeholder]="'SCHEDULE_LINK_PH' | translate" [attr.aria-label]="'SCHEDULE_LINK' | translate">
+          <button type="button" class="btn-small btn-small--red" (click)="removeScheduleRow(i)" [attr.aria-label]="'BTN_DELETE' | translate">✕</button>
+        </div>
+      }
+    </div>
+    <div class="plan">
+      <button type="button" class="btn-small btn-small--green" (click)="addScheduleRow()">+ {{ 'SCHEDULE_ADD' | translate }}</button>
+      <button type="button" class="btn-primary" [disabled]="savingSchedule()" (click)="saveSchedule()">{{ 'SCHEDULE_SAVE' | translate }}</button>
+    </div>
+  </div>
+}

@@ -40,6 +40,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/payment-result/payment-result.component').then(m => m.PaymentResultComponent),
   },
   {
+    path: 'lms',
+    loadComponent: () => import('./features/public/lms/lms.component').then(m => m.LmsComponent),
+  },
+  {
     path: 'faq',
     loadComponent: () => import('./features/public/faq/faq.component').then(m => m.FaqComponent),
   },

@@ -10,6 +10,7 @@ import {
   CourseGroup,
   CourseLessons,
   CourseProgress,
+  CourseSupport,
   MessageResponse,
   MyCertificate,
   PublicCourse,
@@ -58,6 +59,11 @@ export class CourseApiService {
   // ---- уроки и прогресс
   getLessons(courseId: number): Observable<CourseLessons> {
     return this.http.get<CourseLessons>(api(`/api/student/courses/subjects/${courseId}/lessons`));
+  }
+
+  /** Расписание занятий и посткурсовое сопровождение. */
+  getSupport(courseId: number): Observable<CourseSupport> {
+    return this.http.get<CourseSupport>(api(`/api/student/courses/subjects/${courseId}/support`));
   }
 
   getProgress(courseId: number): Observable<CourseProgress> {

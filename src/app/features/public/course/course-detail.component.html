@@ -26,6 +26,7 @@
             @if (c.hours) { 🕒 <b>{{ c.hours }}</b> {{ 'COURSE_ACAD_HOURS' | translate }} · }
             @if (c.free) { {{ 'PRICE_FREE' | translate }} } @else { ₸ {{ c.price | number: '1.0-0' }} {{ 'CURRENCY_TG' | translate }} }
           </span>
+          <span class="format-card__note">{{ 'COURSE_FORMAT_NOTE' | translate }}</span>
         </div>
         <div class="format-card__body">
           <div class="format-card__progress">
@@ -52,6 +53,21 @@
         <ul>
           @for (item of c.objectives; track $index) { <li>{{ item }}</li> }
         </ul>
+      </section>
+    }
+
+    @if (c.schedule.length) {
+      <section class="schedule-section">
+        <h2>🗓 {{ 'SCHEDULE_TITLE' | translate }}</h2>
+        <p class="muted">{{ 'SCHEDULE_PUBLIC_HINT' | translate }}</p>
+        <app-schedule-list [items]="c.schedule" />
+      </section>
+    }
+
+    @if (c.hasPostCourse) {
+      <section class="postcourse-note">
+        <b>🧭 {{ 'POSTCOURSE_TITLE' | translate }}</b>
+        <span>{{ 'POSTCOURSE_PUBLIC_NOTE' | translate }}</span>
       </section>
     }
 

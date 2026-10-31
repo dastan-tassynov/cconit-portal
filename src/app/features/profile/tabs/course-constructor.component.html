@@ -43,6 +43,11 @@
     <div class="form-group">
       <label for="c-hours">{{ 'CONSTRUCTOR_COURSE_HOURS' | translate }}</label>
       <input id="c-hours" type="number" min="0" formControlName="hours">
+      @if (courseForm.hasError('minHours')) {
+        <p class="field-error">{{ 'HOURS_MIN_ERROR' | translate }}</p>
+      } @else {
+        <p class="muted">{{ 'HOURS_RULE_HINT' | translate }}</p>
+      }
     </div>
     <div class="form-group">
       <label for="c-price">{{ 'CONSTRUCTOR_COURSE_PRICE' | translate }}</label>

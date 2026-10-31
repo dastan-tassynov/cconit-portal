@@ -17,6 +17,7 @@ export class FooterComponent {
     { path: '/news', key: 'SITE_NAV_NEWS' },
     { path: '/', fragment: 'projects', key: 'SITE_NAV_PROJECTS' },
     { path: '/about', key: 'SITE_NAV_ABOUT' },
+    { path: '/lms', key: 'LMS_NAV' },
     { path: '/', fragment: 'contacts', key: 'SITE_NAV_CONTACTS' },
     { path: '/profile/workgroups', key: 'CAB_MENU_WORKGROUPS' },
     { path: '/faq', key: 'FAQ_GUIDE' },

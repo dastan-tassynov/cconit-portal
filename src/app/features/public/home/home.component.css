@@ -68,6 +68,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .step h3 { margin: 0 0 8px; font-size: 17px; color: var(--navy); }
 .step p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
 
+/* ссылка на страницу LMS под шагами */
+.steps-more { display: inline-block; margin-top: 22px; }
+
 /* ===== направления: список + слайдер ===== */
 .directions-section { background: #f3f6fa; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .section--compact { padding-top: 48px; padding-bottom: 48px; }

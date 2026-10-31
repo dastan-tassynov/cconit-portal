@@ -75,10 +75,11 @@
                       [class.cal__day--today]="isToday(cell.date)"
                       [class.cal__day--active]="isActive(cell.date)"
                       [class.cal__day--selected]="selected() === cell.date"
-                      [disabled]="isFuture(cell.date)"
+                      [class.cal__day--future]="isFuture(cell.date)"
                       (click)="select(cell.date)">
                 {{ cell.day }}
-                @if (hasEvents(cell.date)) { <i class="cal__mark" aria-hidden="true"></i> }
+                @if (hasClass(cell.date)) { <i class="cal__mark cal__mark--class" aria-hidden="true"></i> }
+                @else if (hasEvents(cell.date)) { <i class="cal__mark" aria-hidden="true"></i> }
               </button>
             } @else {
               <span></span>
@@ -87,6 +88,7 @@
         </div>
         <p class="cal__legend muted">
           <span><i class="dot dot--active"></i> {{ 'CAL_LEGEND_STUDY' | translate }}</span>
+          <span><i class="dot dot--class"></i> {{ 'CAL_LEGEND_CLASS' | translate }}</span>
           <span><i class="dot dot--event"></i> {{ 'CAL_LEGEND_EVENT' | translate }}</span>
           <span class="cal__count">{{ 'CAL_ACTIVE_DAYS' | translate }}: {{ activeInMonth() }}</span>
         </p>
@@ -98,17 +100,29 @@
               <span class="cal__studied">✓ {{ 'CAL_STUDIED' | translate }}</span>
             } @else if (isToday(day)) {
               <span class="muted">{{ 'CAB_START_DAY' | translate }}</span>
+            } @else if (isFuture(day)) {
+              @if (!selectedEvents().length) { <span class="muted">{{ 'CAL_NO_CLASSES' | translate }}</span> }
             } @else {
               <span class="muted">{{ 'CAL_NO_STUDY' | translate }}</span>
             }
             @for (e of selectedEvents(); track $index) {
-              <a class="cal__event" [routerLink]="e.type === 'CERTIFICATE' ? '../certificates' : ['/course', e.courseId]">
-                <span aria-hidden="true">{{ eventIcon(e) }}</span>
-                <span>
-                  <small>{{ ('CAL_EVENT_' + e.type) | translate }}@if (e.type === 'TEST' && e.score != null) { · {{ e.score }}%}</small>
-                  {{ e.title }}
-                </span>
-              </a>
+              <div class="cal__event-wrap">
+                <a class="cal__event" [class.cal__event--class]="e.type === 'CLASS'"
+                   [routerLink]="e.type === 'CERTIFICATE' ? '../certificates' : ['/course', e.courseId]">
+                  <span aria-hidden="true">{{ eventIcon(e) }}</span>
+                  <span>
+                    @if (e.type === 'CLASS') {
+                      <small>{{ e.time }} · {{ 'SCHEDULE_TYPE_' + e.classType | translate }} · {{ e.courseTitle }}</small>
+                    } @else {
+                      <small>{{ ('CAL_EVENT_' + e.type) | translate }}@if (e.type === 'TEST' && e.score != null) { · {{ e.score }}%}</small>
+                    }
+                    {{ e.title }}
+                  </span>
+                </a>
+                @if (e.type === 'CLASS' && e.link && !isPastDay(day)) {
+                  <a class="cal__join" [href]="e.link" target="_blank" rel="noopener noreferrer">{{ 'SCHEDULE_JOIN' | translate }} →</a>
+                }
+              </div>
             }
           </div>
         }

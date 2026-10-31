@@ -32,8 +32,9 @@ export class SiteHeaderComponent {
     { path: '/about', key: 'SITE_NAV_ABOUT' },
     { path: '/', fragment: 'contacts', key: 'SITE_NAV_CONTACTS' },
     { path: '/profile/workgroups', key: 'CAB_MENU_WORKGROUPS' },
+    { path: '/lms', key: 'LMS_NAV' },
     { path: '/faq', key: 'FAQ_GUIDE' },
   ];
   /** В строке меню «Гид» не дублируем — он есть в верхней полосе. */
-  protected readonly inlineLinks = this.links.filter(l => l.key !== 'FAQ_GUIDE');
+  protected readonly inlineLinks = this.links.filter(l => l.key !== 'FAQ_GUIDE' && l.key !== 'LMS_NAV');
 }

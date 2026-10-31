@@ -1,3 +1,4 @@
+import { MIN_ACADEMIC_HOURS } from '../../../core/utils/course-rules';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -39,6 +40,13 @@ export class CourseConstructorComponent implements OnInit {
     description: [''],
     hours: this.fb.control<number | null>(80, [Validators.min(0)]),
     price: this.fb.control<number | null>(null, [Validators.min(0)]),
+  }, {
+    // п. 25 Правил: платный курс повышения квалификации — от 36 академических часов
+    validators: group => {
+      const hours = group.get('hours')?.value as number | null;
+      const price = group.get('price')?.value as number | null;
+      return price && price > 0 && hours != null && hours > 0 && hours < MIN_ACADEMIC_HOURS ? { minHours: true } : null;
+    },
   });
 
   protected readonly lessonForm = this.fb.group({

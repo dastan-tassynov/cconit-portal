@@ -979,3 +979,13 @@ a.menu-item, a.btn-sidebar-back { display: block; text-decoration: none; }
 .word-preview summary { cursor: pointer; font-weight: 600; color: #475569; margin-bottom: 8px; }
 /* кнопка-label: общий стиль подписей полей не должен перекрашивать текст */
 .constructor-section label.btn-word, .word-import label.btn-word { color: #fff; font-size: 14px; margin: 0; }
+
+/* расписание занятий в админке */
+.schedule-edit { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+.schedule-row { display: grid; grid-template-columns: 190px 90px 150px 1.4fr 1fr auto; gap: 8px; align-items: center; }
+.schedule-row input, .schedule-row select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #d5dde7; border-radius: 8px; font: inherit; font-size: 14px; background: #fff; }
+.schedule-row input.ng-invalid.ng-touched { border-color: #dc2626; }
+@media (max-width: 900px) {
+  .schedule-row { grid-template-columns: 1fr 1fr; padding: 10px; border: 1px solid #e3e8ef; border-radius: 10px; }
+  .schedule-row input:nth-child(4), .schedule-row input:nth-child(5) { grid-column: 1 / -1; }
+}

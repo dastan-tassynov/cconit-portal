@@ -20,3 +20,9 @@
 .author { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .author span:last-child { display: flex; flex-direction: column; }
 .author__avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--lavender); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: 0 0 auto; }
+
+.format-card__note { font-size: 12px; color: #5d6b7a; }
+.schedule-section { margin-bottom: 40px; }
+.schedule-section h2 { margin: 0 0 6px; }
+.schedule-section > p { margin: 0 0 14px; }
+.postcourse-note { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; margin-bottom: 40px; border-left: 3px solid #c9a227; background: #f7f5f0; border-radius: 0 12px 12px 0; }

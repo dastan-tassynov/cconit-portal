@@ -30,6 +30,7 @@ import {
   QuizQuestionRequest,
   SiteSettings,
   StudentAdmin,
+  ScheduleItem,
   SubjectDetails,
   TranslationRequest,
   UpdateStudentRequest,
@@ -70,6 +71,15 @@ export class AdminApiService {
 
   saveSubjectDetails(subjectId: number, details: SubjectDetails): Observable<SubjectDetails> {
     return this.http.put<SubjectDetails>(api(`/api/admin/courses/subjects/${subjectId}/details`), details);
+  }
+
+  /** Расписание учебных занятий курса. */
+  getSchedule(subjectId: number): Observable<ScheduleItem[]> {
+    return this.http.get<ScheduleItem[]>(api(`/api/admin/courses/subjects/${subjectId}/schedule`));
+  }
+
+  saveSchedule(subjectId: number, items: ScheduleItem[]): Observable<ScheduleItem[]> {
+    return this.http.put<ScheduleItem[]>(api(`/api/admin/courses/subjects/${subjectId}/schedule`), { items });
   }
 
   uploadPlan(subjectId: number, file: File): Observable<MessageResponse> {
