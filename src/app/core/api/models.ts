@@ -367,6 +367,8 @@ export interface CertificateVerification {
   studentName: string;
   subjectTitle: string;
   issuedAt: string;
+  /** Объём курса, ак. ч. */
+  hours?: number | null;
 }
 
 // ---------- admin ----------

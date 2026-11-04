@@ -1,58 +1,100 @@
-<div class="verify-container">
-  <div class="verify-lang"><app-language-switcher /></div>
-  <div class="verify-card" [class.valid-border]="certificate()" [class.invalid-border]="error()">
+<app-site-header />
 
-    @if (loading()) {
-      <div class="loader-block">
-        <div class="spinner"></div>
-        <p>{{ 'VERIFY_LOADING' | translate }}</p>
-      </div>
-    } @else {
-      @if (certificate(); as cert) {
-        <div class="result-success">
-          <div class="status-icon success-icon">🛡️</div>
-          <h2 class="status-title text-success">{{ 'VERIFY_VALID_TITLE' | translate }}</h2>
-          <p class="status-subtitle">{{ 'VERIFY_VALID_TEXT' | translate }}</p>
+<main class="verify">
+  <div class="container">
+    <nav class="crumbs">
+      <a routerLink="/">{{ 'CRUMB_HOME' | translate }}</a> <span>›</span>
+      <span class="crumbs__current">{{ 'SITE_VERIFY_TITLE' | translate }}</span>
+    </nav>
 
-          <div class="cert-details">
-            <div class="detail-row">
-              <span class="detail-label">{{ 'VERIFY_NUMBER' | translate }}:</span>
-              <span class="detail-value highlight">{{ cert.certificateNumber }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">{{ 'VERIFY_STUDENT' | translate }}:</span>
-              <span class="detail-value">{{ cert.studentName }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">{{ 'VERIFY_COURSE' | translate }}:</span>
-              <span class="detail-value">«{{ cert.subjectTitle }}»</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">{{ 'VERIFY_DATE' | translate }}:</span>
-              <span class="detail-value">{{ cert.issuedAt | date: 'dd.MM.yyyy' }}</span>
-            </div>
+    <div class="verify__grid">
+      <section class="result" [class.result--ok]="certificate()" [class.result--bad]="error()" aria-live="polite">
+        @if (loading()) {
+          <div class="result__loading">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>{{ 'VERIFY_LOADING' | translate }}</p>
           </div>
-        </div>
-      }
+        } @else if (certificate(); as cert) {
+          <header class="result__head">
+            <span class="seal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <p class="eyebrow">{{ 'SITE_VERIFY_TITLE' | translate }}</p>
+              <h1 class="result__title">{{ 'VERIFY_VALID_TITLE' | translate }}</h1>
+              <p class="result__text">{{ 'VERIFY_VALID_TEXT' | translate }}</p>
+            </div>
+          </header>
 
-      @if (error(); as err) {
-        <div class="result-error">
-          <div class="status-icon error-icon">❌</div>
-          <h2 class="status-title text-danger">{{ 'VERIFY_INVALID_TITLE' | translate }}</h2>
-          <p class="status-subtitle">
-            {{ (err === 'not-found' ? 'VERIFY_NOT_FOUND' : 'ERR_NETWORK') | translate }}
-          </p>
+          <dl class="details">
+            <div class="details__row">
+              <dt>{{ 'VERIFY_NUMBER' | translate }}</dt>
+              <dd class="details__number">№ {{ cert.certificateNumber }}</dd>
+            </div>
+            <div class="details__row">
+              <dt>{{ 'VERIFY_STUDENT' | translate }}</dt>
+              <dd>{{ cert.studentName }}</dd>
+            </div>
+            <div class="details__row">
+              <dt>{{ 'VERIFY_COURSE' | translate }}</dt>
+              <dd>«{{ cert.subjectTitle }}»</dd>
+            </div>
+            @if (cert.hours) {
+              <div class="details__row">
+                <dt>{{ 'VERIFY_HOURS' | translate }}</dt>
+                <dd>{{ cert.hours }} {{ 'HOURS_SHORT' | translate }}</dd>
+              </div>
+            }
+            <div class="details__row">
+              <dt>{{ 'VERIFY_DATE' | translate }}</dt>
+              <dd>{{ cert.issuedAt | date: 'd MMMM yyyy' : undefined : locale() }}</dd>
+            </div>
+            <div class="details__row">
+              <dt>{{ 'VERIFY_ISSUER' | translate }}</dt>
+              <dd>{{ 'VERIFY_ISSUER_NAME' | translate }}</dd>
+            </div>
+          </dl>
+        } @else if (error(); as err) {
+          <header class="result__head">
+            <span class="seal seal--bad" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <p class="eyebrow">{{ 'SITE_VERIFY_TITLE' | translate }}</p>
+              <h1 class="result__title">{{ (err === 'not-found' ? 'VERIFY_INVALID_TITLE' : 'VERIFY_NETWORK_TITLE') | translate }}</h1>
+              <p class="result__text">{{ (err === 'not-found' ? 'VERIFY_NOT_FOUND' : 'ERR_NETWORK') | translate }}</p>
+            </div>
+          </header>
+          <p class="result__code">{{ 'VERIFY_YOU_ENTERED' | translate }}: <b>{{ uuid() }}</b></p>
           @if (err === 'not-found') {
-            <p class="error-notice">{{ 'VERIFY_INVALID_NOTICE' | translate }}</p>
+            <p class="result__notice">{{ 'VERIFY_INVALID_NOTICE' | translate }}</p>
           }
-        </div>
-      }
+        }
+      </section>
 
-      <div class="card-footer">
-        <hr>
-        <div class="footer-logo">ЦОНИТ</div>
-        <a routerLink="/" class="btn-home">{{ 'BTN_BACK' | translate }}</a>
-      </div>
-    }
+      <aside class="side">
+        <form class="check" (ngSubmit)="checkAnother()">
+          <h2>{{ 'VERIFY_ANOTHER' | translate }}</h2>
+          <p>{{ 'SITE_VERIFY_TEXT' | translate }}</p>
+          <div class="check__row">
+            <input name="code" [(ngModel)]="code" [placeholder]="'SITE_VERIFY_PLACEHOLDER' | translate" autocomplete="off">
+            <button type="submit" class="btn btn--primary" [disabled]="!code.trim()">{{ 'SITE_VERIFY_BTN' | translate }}</button>
+          </div>
+        </form>
+
+        <div class="howto">
+          <h2>{{ 'VERIFY_HOW_TITLE' | translate }}</h2>
+          <ol>
+            <li>{{ 'VERIFY_HOW_1' | translate }}</li>
+            <li>{{ 'VERIFY_HOW_2' | translate }}</li>
+            <li>{{ 'VERIFY_HOW_3' | translate }}</li>
+          </ol>
+        </div>
+
+        <a routerLink="/" class="back">← {{ 'BTN_BACK' | translate }}</a>
+      </aside>
+    </div>
   </div>
-</div>
+</main>
+
+<app-footer />
