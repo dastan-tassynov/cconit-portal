@@ -113,6 +113,28 @@ export const PROGRAMS: Program[] = [
       { id: 'security_kaz', lang: 'kk', name: '«5–11-сыныптарда «Жеке қауіпсіздік» міндетті оқу курсын оқыту бойынша педагогтердің кәсіби құзыреттерін дамыту»' },
     ],
   },
+  {
+    id: 'menedzhment',
+    path: 'menedzhment',
+    icon: '🏫',
+    titleKey: 'PROGRAM_MENEDZHMENT_TITLE',
+    descriptionKey: 'PROGRAM_MENEDZHMENT_DESC',
+    documents: [
+      { id: 'menedzhment_ru', lang: 'ru', name: 'ОБРАЗОВАТЕЛЬНАЯ ПРОГРАММА курсов повышения квалификации «Развитие управленческих компетенций руководителя дошкольной организации в условиях трансформации образования»' },
+      { id: 'menedzhment_kz', lang: 'kk', name: 'Біліктілікті арттыру бағдарламасы «Білім беруді трансформациялау жағдайында мектепке дейінгі ұйым басшысының басқарушылық құзыреттерін дамыту»' },
+    ],
+  },
+  {
+    id: 'vospitatel',
+    path: 'vospitatel',
+    icon: '🌱',
+    titleKey: 'PROGRAM_VOSPITATEL_TITLE',
+    descriptionKey: 'PROGRAM_VOSPITATEL_DESC',
+    documents: [
+      { id: 'vospitatel_ru', lang: 'ru', name: 'ОБРАЗОВАТЕЛЬНАЯ ПРОГРАММА курсов повышения квалификации «Развитие профессиональных компетенций воспитателя в реализации личностно-ориентированного подхода»' },
+      { id: 'vospitatel_kz', lang: 'kk', name: 'БІЛІМ БЕРУ БАҒДАРЛАМАСЫ «Мектепке дейінгі ұйым тәрбиешісінің тұлғаға бағдарланған тәсілді іске асырудағы кәсіби құзыреттерін дамыту» біліктілікті арттыру курстары' },
+    ],
+  },
 ];
 
 export function findProgram(id: string): Program | undefined {
@@ -124,6 +146,6 @@ export const PROGRAM_ROUTES: Routes = [
     path: 'programs/:programId',
     loadComponent: () => import('./program.component').then(m => m.ProgramComponent),
   },
-  // Старые адреса /landingBio и т.д. ведут на новые страницы
+  // Короткие адреса (/landingBio, /menedzhment, /vospitatel …) ведут на страницу программы
   ...PROGRAMS.map(p => ({ path: p.path, redirectTo: `programs/${p.id}`, pathMatch: 'full' as const })),
 ];

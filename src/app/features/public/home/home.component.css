@@ -69,7 +69,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .step p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
 
 /* ссылка на страницу LMS под шагами */
-.steps-more { display: inline-block; margin-top: 22px; }
+.steps-more { display: inline-block; margin-top: 22px; white-space: normal; }
 
 /* ===== направления: список + слайдер ===== */
 .directions-section { background: #f3f6fa; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -106,17 +106,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .soon { align-self: flex-start; font-size: 12px; font-weight: 600; color: #8a6d12; background: var(--gold-soft); border-radius: 999px; padding: 2px 8px; }
 
 /* ===== проекты программ ===== */
-.projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.project { display: flex; align-items: center; gap: 16px; padding: 18px; background: #fff; border: 1px solid var(--line);
-           border-radius: 12px; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
+/* слайдер проектов: 3 карточки в ряд, листается стрелками и свайпом */
+.slider--projects { grid-auto-columns: calc((100% - 2 * 14px) / 3); }
+.project { scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; padding: 18px; min-height: 200px; background: #fff;
+           border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
 .project:hover { border-color: #b8c7da; box-shadow: 0 10px 24px rgb(14 42 71 / .07); }
-.project__icon { flex: 0 0 48px; height: 48px; border-radius: 10px; background: #fbeeee; color: #b42318; display: flex; align-items: center; justify-content: center; }
-.project__icon svg { width: 24px; height: 24px; }
-.project__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.project__title { font-weight: 600; color: var(--navy); }
-.project__desc { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.project__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.project__icon { flex: 0 0 44px; height: 44px; border-radius: 10px; background: #fbeeee; color: #b42318; display: flex; align-items: center; justify-content: center; }
+.project__icon svg { width: 22px; height: 22px; }
+.project__title { font-weight: 600; color: var(--navy); line-height: 1.35; }
+.project__desc { flex: 1; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .project__meta { color: #9aa7b6; font-size: 12px; font-weight: 600; }
-.project__arrow { color: #9aa7b6; }
+.project__more { color: var(--brand); font-size: 14px; font-weight: 600; }
 
 /* ===== новости ===== */
 .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -177,14 +178,14 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 }
 @media (max-width: 860px) {
   .section { padding-top: 52px; padding-bottom: 52px; }
-  .projects, .news-grid, .about__head, .values, .contact, .banners { grid-template-columns: 1fr; }
+  .news-grid, .about__head, .values, .contact, .banners { grid-template-columns: 1fr; }
   .about__head { gap: 24px; }
-  .slider { grid-auto-columns: calc((100% - 14px) / 2); }
+  .slider, .slider--projects { grid-auto-columns: calc((100% - 14px) / 2); }
 }
 @media (max-width: 560px) {
   .hero { padding-top: 36px; }
   .hero__actions .btn { flex: 1 1 100%; }
-  .slider { grid-auto-columns: 82%; }
+  .slider, .slider--projects { grid-auto-columns: 82%; }
   .slider-nav { display: none; }
   .steps { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr; gap: 14px; }

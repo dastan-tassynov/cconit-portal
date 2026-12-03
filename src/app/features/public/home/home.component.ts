@@ -100,10 +100,15 @@ export class HomeComponent {
 
   private readonly slider = viewChild<ElementRef<HTMLElement>>('slider');
 
-  /** Стрелки слайдера: листаем на ширину видимой части. */
+  /** Стрелки слайдера курсов. */
   protected scrollCourses(direction: 1 | -1): void {
     const el = this.slider()?.nativeElement;
-    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: 'smooth' });
+    if (el) this.scrollSlider(el, direction);
+  }
+
+  /** Листаем слайдер на ширину видимой части. */
+  protected scrollSlider(el: HTMLElement, direction: 1 | -1): void {
+    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: 'smooth' });
   }
 
   protected enroll(course: PublicCourse): void {
