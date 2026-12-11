@@ -1,6 +1,6 @@
 @if (summary(); as s) {
   <div class="page">
-    @if (!s.surveyCompleted && !session.isAdmin()) {
+    @if (!s.surveyCompleted && !session.isSuperAdmin()) {
       <div class="notice notice--survey">
         <span>📝 {{ 'CAB_SURVEY_MISSING' | translate }}</span>
         <a routerLink="../survey" class="btn notice__btn">{{ 'CAB_SURVEY_GO' | translate }}</a>

@@ -80,7 +80,7 @@ export const routes: Routes = [
   },
   {
     path: 'quiz/:courseId',
-    canActivate: [authGuard],
+    canActivate: [authGuard, surveyGuard],
     loadComponent: () => import('./features/quiz/quiz.component').then(m => m.QuizComponent),
   },
   {

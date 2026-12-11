@@ -33,7 +33,8 @@ export function roleGuard(...roles: UserRole[]): CanActivateFn {
  */
 export const surveyGuard: CanActivateFn = (_route, state) => {
   const session = inject(SessionService);
-  if (session.isAdmin()) {
+  // анкету пропускают только суперадминистраторы; слушатели и администраторы заполняют
+  if (session.isSuperAdmin()) {
     return true;
   }
   const router = inject(Router);
