@@ -296,6 +296,23 @@ export interface OrleuOverview {
   retryCount: number;
   failedCount: number;
   problems: OrleuCertificate[];
+  /** Последние принятые реестром. */
+  recent?: OrleuCertificate[];
+}
+
+/** Один запрос в Өрлеу и ответ на него. */
+export interface OrleuExchange {
+  id: number;
+  createdAt: string;
+  action: 'IMPORT' | 'UPDATE' | string;
+  method?: string;
+  url?: string;
+  requestBody?: string;
+  /** 0 — ответа не было (нет связи). */
+  httpStatus?: number;
+  responseBody?: string;
+  outcome?: string;
+  message?: string;
 }
 
 export interface OrleuProgram {

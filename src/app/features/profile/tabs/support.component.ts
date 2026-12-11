@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AdminApiService } from '../../../core/api/admin-api.service';
-import { ConstructorSubject, NameChange, OrleuOverview, QuizLocked, StudentAdmin } from '../../../core/api/models';
+import { ConstructorSubject, NameChange, OrleuCertificate, OrleuExchange, OrleuOverview, QuizLocked, StudentAdmin } from '../../../core/api/models';
 import { errorMessage } from '../../../core/http/error-message';
 import { ToastService } from '../../../core/ui/toast.service';
 import { saveBlob } from '../../../core/utils/download';
 import { normalizePhone, phoneErrorKey, phoneValidator } from '../../../core/utils/phone';
 import { PhoneInputComponent } from '../../../shared/phone-input/phone-input.component';
 import { PhonePipe } from '../../../shared/phone-input/phone.pipe';
+import { OrleuExchangeDialogComponent } from './orleu-exchange/orleu-exchange-dialog.component';
 
 /**
  * Поддержка студентов — то, что администратор делал в Telegram-боте:
@@ -18,7 +19,7 @@ import { PhonePipe } from '../../../shared/phone-input/phone.pipe';
  */
 @Component({
   selector: 'app-support',
-  imports: [ReactiveFormsModule, DatePipe, TranslatePipe, PhoneInputComponent, PhonePipe],
+  imports: [ReactiveFormsModule, DatePipe, NgTemplateOutlet, TranslatePipe, PhoneInputComponent, PhonePipe, OrleuExchangeDialogComponent],
   styleUrl: '../profile.shared.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -180,27 +181,46 @@ import { PhonePipe } from '../../../shared/phone-input/phone.pipe';
             <p class="muted">{{ 'ORLEU_HINT' | translate }}</p>
           </div>
 
-          <table class="data-table">
-            <thead><tr><th>№</th><th>{{ 'TH_FULLNAME' | translate }}</th><th>{{ 'TH_COURSE' | translate }}</th><th>{{ 'TH_STATUS' | translate }}</th><th class="text-right"></th></tr></thead>
-            <tbody>
-              @for (c of o.problems; track c.id) {
-                <tr>
-                  <td>{{ c.certificateNumber }}<br><span class="muted">{{ c.issuedAt | date: 'dd.MM.yyyy' }}</span></td>
-                  <td>{{ c.fullName }}<br><span class="muted">{{ 'CAB_IIN' | translate }} {{ c.iin }}</span></td>
-                  <td>{{ c.subjectTitle }}<br><span class="muted">{{ c.programCode || '—' }}</span></td>
-                  <td>
-                    <span class="pill" [class.pill--no]="c.status === 'FAILED'" [class.pill--info]="c.status !== 'FAILED'">{{ 'ORLEU_STATUS_' + c.status | translate }}</span>
-                    @if (c.error) { <div class="muted small-text">{{ c.error }}</div> }
-                  </td>
-                  <td class="text-right">
-                    <button type="button" class="btn-small btn-small--green" [disabled]="!o.enabled" (click)="resendOrleu(c.id)">{{ 'ORLEU_RESEND' | translate }}</button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr><td colspan="5" class="muted">✅ {{ 'ORLEU_ALL_SENT' | translate }}</td></tr>
-              }
-            </tbody>
-          </table>
+          <h4 class="orleu-h">{{ 'ORLEU_PROBLEMS' | translate }}</h4>
+          <ng-container *ngTemplateOutlet="orleuTable; context: { $implicit: o.problems, enabled: o.enabled, empty: 'ORLEU_ALL_SENT', resend: true }" />
+
+          <h4 class="orleu-h">{{ 'ORLEU_RECENT' | translate }}</h4>
+          <ng-container *ngTemplateOutlet="orleuTable; context: { $implicit: o.recent ?? [], enabled: o.enabled, empty: 'ORLEU_RECENT_EMPTY', resend: false }" />
+
+          <ng-template #orleuTable let-list let-enabled="enabled" let-empty="empty" let-resend="resend">
+            <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>№</th><th>{{ 'TH_FULLNAME' | translate }}</th><th>{{ 'TH_COURSE' | translate }}</th><th>{{ 'TH_STATUS' | translate }}</th><th class="text-right"></th></tr></thead>
+              <tbody>
+                @for (c of asCertificates(list); track c.id) {
+                  <tr>
+                    <td>{{ c.certificateNumber }}<br><span class="muted">{{ c.issuedAt | date: 'dd.MM.yyyy' }}</span></td>
+                    <td>{{ c.fullName }}<br><span class="muted">{{ 'CAB_IIN' | translate }} {{ c.iin }}</span></td>
+                    <td>{{ c.subjectTitle }}<br><span class="muted">{{ c.programCode || '—' }}</span></td>
+                    <td>
+                      <span class="pill" [class.pill--ok]="c.status === 'SENT'" [class.pill--no]="c.status === 'FAILED'"
+                            [class.pill--info]="c.status !== 'FAILED' && c.status !== 'SENT'">{{ 'ORLEU_STATUS_' + c.status | translate }}</span>
+                      @if (c.sentAt) { <div class="muted small-text">{{ c.sentAt | date: 'dd.MM.yyyy HH:mm' }}</div> }
+                      @if (c.error) { <div class="muted small-text">{{ c.error }}</div> }
+                    </td>
+                    <td class="text-right actions-cell">
+                      <button type="button" class="btn-small btn-small--muted" (click)="openExchanges(c)">{{ 'ORLEU_DETAILS' | translate }}</button>
+                      @if (resend) {
+                        <button type="button" class="btn-small btn-small--green" [disabled]="!enabled" (click)="resendOrleu(c.id)">{{ 'ORLEU_RESEND' | translate }}</button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="muted">{{ empty | translate }}</td></tr>
+                }
+              </tbody>
+            </table>
+            </div>
+          </ng-template>
+
+          @if (dialogCert(); as cert) {
+            <app-orleu-exchange-dialog [certificate]="cert" [exchanges]="exchanges()" (closed)="dialogCert.set(null)" />
+          }
         } @else {
           <p class="muted">{{ 'LOADING' | translate }}</p>
         }
@@ -220,6 +240,14 @@ import { PhonePipe } from '../../../shared/phone-input/phone.pipe';
     .selected-row { background: #f0f9ff; }
     .small-text { font-size: 12px; margin-top: 4px; max-width: 360px; }
     select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; max-width: 420px; }
+    .orleu-h { margin: 22px 0 8px; }
+    .actions-cell { white-space: nowrap; }
+    .actions-cell .btn-small + .btn-small { margin-left: 6px; }
+    .table-scroll { overflow-x: auto; max-width: 100%; }
+    @media (max-width: 900px) {
+      .actions-cell { white-space: normal; }
+      .actions-cell .btn-small { margin: 0 0 6px; }
+    }
   `,
 })
 export class SupportComponent implements OnInit {
@@ -288,6 +316,27 @@ export class SupportComponent implements OnInit {
 
   protected loadOrleu(): void {
     this.adminApi.orleuOverview().subscribe(o => this.orleu.set(o));
+  }
+
+  /** Окно «Подробнее»: попытки отправки сертификата в Өрлеу. */
+  protected readonly dialogCert = signal<OrleuCertificate | null>(null);
+  protected readonly exchanges = signal<OrleuExchange[] | null>(null);
+
+  protected openExchanges(certificate: OrleuCertificate): void {
+    this.dialogCert.set(certificate);
+    this.exchanges.set(null);
+    this.adminApi.orleuExchanges(certificate.id).subscribe({
+      next: list => this.exchanges.set(list),
+      error: err => {
+        this.exchanges.set([]);
+        this.toast.error(errorMessage(err, 'ERR_GENERIC'));
+      },
+    });
+  }
+
+  /** Типизация списка из ng-template. */
+  protected asCertificates(list: unknown): OrleuCertificate[] {
+    return list as OrleuCertificate[];
   }
 
   protected pingOrleu(): void {

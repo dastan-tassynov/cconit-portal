@@ -23,6 +23,7 @@ import {
   MessageResponse,
   NameChange,
   OrleuCertificate,
+  OrleuExchange,
   OrleuOverview,
   OrleuProgram,
   QuizLocked,
@@ -312,6 +313,11 @@ export class AdminApiService {
 
   orleuResend(certificateId: number): Observable<OrleuCertificate> {
     return this.http.post<OrleuCertificate>(api(`/api/admin/orleu/certificates/${certificateId}/resend`), null);
+  }
+
+  /** Что отправили в Өрлеу по сертификату и что он ответил. */
+  orleuExchanges(certificateId: number): Observable<OrleuExchange[]> {
+    return this.http.get<OrleuExchange[]>(api(`/api/admin/orleu/certificates/${certificateId}/exchanges`));
   }
 
   orleuPing(): Observable<string[]> {
