@@ -23,7 +23,9 @@ export function checkWordFile(file: File): void {
 
 export async function docxToHtml(file: File): Promise<string> {
   checkWordFile(file);
-  const mammoth = await import('mammoth');
+  // mammoth — CommonJS: в боевой сборке её функции лежат в default, в dev-сервере — прямо в модуле
+  const loaded: any = await import('mammoth');
+  const mammoth: typeof import('mammoth') = loaded.default ?? loaded;
   const arrayBuffer = await file.arrayBuffer();
   const result = await mammoth.convertToHtml(
     { arrayBuffer },
