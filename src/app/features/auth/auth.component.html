@@ -1,12 +1,17 @@
-<div class="auth-container">
-  <div class="auth-language">
-    <app-language-switcher />
-  </div>
-  <div class="auth-card">
-    <a routerLink="/" class="auth-logo">
-      <div class="logo-dot"></div>
-      <span>ЦОНИТ</span>
-    </a>
+<app-site-header />
+<main class="auth-page">
+  <div class="auth-wrap">
+    <aside class="auth-aside" aria-hidden="false">
+      <p class="auth-aside__eyebrow">ЦОНИТ</p>
+      <h1 class="auth-aside__title">{{ 'AUTH_ASIDE_TITLE' | translate }}</h1>
+      <p class="auth-aside__text">{{ 'AUTH_ASIDE_TEXT' | translate }}</p>
+      <ul class="auth-aside__list">
+        <li><span class="tick" aria-hidden="true">✓</span>{{ 'HOME_TRUST_MINISTRY' | translate }}</li>
+        <li><span class="tick" aria-hidden="true">✓</span>{{ 'HOME_TRUST_REGISTRY' | translate }}</li>
+        <li><span class="tick" aria-hidden="true">✓</span>{{ 'HOME_TRUST_ONLINE' | translate }}</li>
+      </ul>
+    </aside>
+    <section class="auth-card">
 
     <h2 class="auth-title">{{ 'AUTH_LOGIN_TITLE' | translate }}</h2>
     <p class="auth-subtitle">{{ 'AUTH_LOGIN_SUBTITLE' | translate }}</p>
@@ -40,6 +45,7 @@
       {{ 'AUTH_NO_ACCOUNT' | translate }}
       <a routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }" class="auth-link">{{ 'AUTH_REGISTER_LINK' | translate }}</a>
     </div>
+    </section>
   </div>
-</div>
+</main>
 <app-footer />

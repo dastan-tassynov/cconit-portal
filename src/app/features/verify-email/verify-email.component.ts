@@ -16,21 +16,31 @@ import { AuthApiService } from '../../core/api/auth-api.service';
 import { errorCode, errorMessage } from '../../core/http/error-message';
 import { safeReturnUrl } from '../../core/utils/return-url';
 import { FooterComponent } from '../../shared/footer/footer.component';
-import { LanguageSwitcherComponent } from '../../shared/language-switcher/language-switcher.component';
+import { SiteHeaderComponent } from '../../shared/site-header/site-header.component';
 
 const RESEND_SECONDS = 60;
 
 /** Подтверждение e-mail: 4 цифры из письма. После успеха — сразу вход. */
 @Component({
   selector: 'app-verify-email',
-  imports: [RouterLink, TranslatePipe, FooterComponent, LanguageSwitcherComponent],
-  styleUrls: ['../auth/auth.component.css'],
+  imports: [RouterLink, TranslatePipe, FooterComponent, SiteHeaderComponent],
+  styleUrls: ['../auth/auth-page.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="auth-container">
-      <div class="auth-language"><app-language-switcher /></div>
-      <div class="auth-card">
-        <a routerLink="/" class="auth-logo"><div class="logo-dot"></div><span>ЦОНИТ</span></a>
+    <app-site-header />
+    <main class="auth-page">
+      <div class="auth-wrap">
+        <aside class="auth-aside" aria-hidden="false">
+          <p class="auth-aside__eyebrow">ЦОНИТ</p>
+          <h1 class="auth-aside__title">{{ 'AUTH_ASIDE_TITLE' | translate }}</h1>
+          <p class="auth-aside__text">{{ 'AUTH_ASIDE_TEXT' | translate }}</p>
+          <ul class="auth-aside__list">
+            <li><span class="tick" aria-hidden="true">✓</span>{{ 'HOME_TRUST_MINISTRY' | translate }}</li>
+            <li><span class="tick" aria-hidden="true">✓</span>{{ 'HOME_TRUST_REGISTRY' | translate }}</li>
+            <li><span class="tick" aria-hidden="true">✓</span>{{ 'HOME_TRUST_ONLINE' | translate }}</li>
+          </ul>
+        </aside>
+        <section class="auth-card">
         <h2 class="auth-title">{{ 'VERIFY_TITLE' | translate }}</h2>
         <p class="auth-subtitle">{{ 'VERIFY_SENT_TO' | translate }} <b>{{ email() }}</b></p>
 
@@ -58,8 +68,9 @@ const RESEND_SECONDS = 60;
         </p>
         @if (info()) { <p class="code__info">{{ info() | translate }}</p> }
         <p class="code__hint"><a routerLink="/register">{{ 'VERIFY_WRONG_EMAIL' | translate }}</a></p>
+        </section>
       </div>
-    </div>
+    </main>
     <app-footer />
   `,
   styles: `
@@ -72,6 +83,8 @@ const RESEND_SECONDS = 60;
     .code__hint { text-align: center; color: #64748b; margin: 16px 0 0; font-size: 14px; }
     .link-btn { background: none; border: 0; color: #1b4f8a; font-weight: 600; cursor: pointer; padding: 0; font: inherit; }
     .muted { color: #94a3b8; }
+    .code__hint a { color: var(--brand, #1b4f8a); font-weight: 600; text-decoration: none; }
+    .code__hint a:hover { text-decoration: underline; }
   `,
 })
 export class VerifyEmailComponent implements AfterViewInit {

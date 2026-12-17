@@ -6,13 +6,13 @@ import { AuthApiService } from '../../core/api/auth-api.service';
 import { errorCode, errorMessage } from '../../core/http/error-message';
 import { safeReturnUrl } from '../../core/utils/return-url';
 import { FooterComponent } from '../../shared/footer/footer.component';
-import { LanguageSwitcherComponent } from '../../shared/language-switcher/language-switcher.component';
+import { SiteHeaderComponent } from '../../shared/site-header/site-header.component';
 
 @Component({
   selector: 'app-auth',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FooterComponent, LanguageSwitcherComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FooterComponent, SiteHeaderComponent],
   templateUrl: './auth.component.html',
-  styleUrl: './auth.component.css',
+  styleUrl: './auth-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthComponent {

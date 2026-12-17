@@ -6,7 +6,7 @@ import { AuthApiService } from '../../core/api/auth-api.service';
 import { errorMessage } from '../../core/http/error-message';
 import { safeReturnUrl } from '../../core/utils/return-url';
 import { FooterComponent } from '../../shared/footer/footer.component';
-import { LanguageSwitcherComponent } from '../../shared/language-switcher/language-switcher.component';
+import { SiteHeaderComponent } from '../../shared/site-header/site-header.component';
 
 type RegisterField = 'fullName' | 'iin' | 'email' | 'password' | 'confirmPassword';
 
@@ -19,9 +19,9 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FooterComponent, LanguageSwitcherComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FooterComponent, SiteHeaderComponent],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.css',
+  styleUrl: '../auth/auth-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegisterComponent {
